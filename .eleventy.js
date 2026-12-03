@@ -57,6 +57,7 @@ const markdownIt = require("markdown-it");
 const markdownItAnchor = require("markdown-it-anchor");
 const localImages = require("./third_party/eleventy-plugin-local-images/.eleventy.js");
 const CleanCSS = require("clean-css");
+const slugify = require("slugify");
 const GA_ID = require("./_data/metadata.json").googleAnalyticsId;
 
 module.exports = function (eleventyConfig) {
@@ -142,6 +143,14 @@ module.exports = function (eleventyConfig) {
       call(promise);
     }
   );
+
+  // Override the built-in `slugify` filter: it strips non-ASCII characters
+  // entirely, so a Chinese tag such as 心情感悟 becomes an empty string and
+  // its tag page collides with /tags/. Fall back to encodeURIComponent so
+  // non-ASCII tags get a usable URL.
+  eleventyConfig.addFilter("slugify", function (str) {
+    return slugify(str) || encodeURIComponent(str);
+  });
 
   eleventyConfig.addFilter("encodeURIComponent", function (str) {
     return encodeURIComponent(str);
